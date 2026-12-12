@@ -12,7 +12,7 @@ convert casual riders into paying members.
 [![pandas](https://img.shields.io/badge/pandas-ETL-150458?logo=pandas&logoColor=white)](#)
 [![ggplot2](https://img.shields.io/badge/ggplot2-Viz-696969?logo=rstudio&logoColor=white)](#)
 
-> **View the full report:** [Live HTML demo](https://github.com/rpleal/cyclistic-case-study)
+> **View the full report:** [Live HTML demo](https://rpleal.github.io/cyclistic-case-study/)
 
 ---
 
