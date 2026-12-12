@@ -9,7 +9,7 @@
 <meta name="author" content="Rodrigo Pedro Leal">
 <meta name="dcterms.date" content="2026-12-12">
 
-<title>Cyclist Bike-Share Analysis</title>
+<title>Cyclistic Bike-Share Analysis</title>
 <style>
 
 span.smallcaps{font-variant: small-caps;}
@@ -2205,6 +2205,12 @@ vertical-align: -.125em;
   <li><a href="#the-two-groups-ride-from-different-parts-of-the-city" id="toc-the-two-groups-ride-from-different-parts-of-the-city" class="nav-link" data-scroll-target="#the-two-groups-ride-from-different-parts-of-the-city"><span class="header-section-number">3.4</span> 4. The two groups ride from different parts of the city</a></li>
   <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">3.5</span> Summary</a></li>
   </ul></li>
+  <li><a href="#recommendations" id="toc-recommendations" class="nav-link" data-scroll-target="#recommendations"><span class="header-section-number">4</span> Recommendations</a>
+  <ul class="collapse">
+  <li><a href="#launch-a-weekend-leisure-pass-to-capture-high-engagement-casual-riders" id="toc-launch-a-weekend-leisure-pass-to-capture-high-engagement-casual-riders" class="nav-link" data-scroll-target="#launch-a-weekend-leisure-pass-to-capture-high-engagement-casual-riders"><span class="header-section-number">4.1</span> 1. Launch a “Weekend Leisure Pass” to capture high-engagement casual riders</a></li>
+  <li><a href="#implement-geo-targeted-marketing-at-high-traffic-tourist-stations" id="toc-implement-geo-targeted-marketing-at-high-traffic-tourist-stations" class="nav-link" data-scroll-target="#implement-geo-targeted-marketing-at-high-traffic-tourist-stations"><span class="header-section-number">4.2</span> 2. Implement geo-targeted marketing at high-traffic tourist stations</a></li>
+  <li><a href="#execute-a-summer-saver-seasonal-conversion-campaign" id="toc-execute-a-summer-saver-seasonal-conversion-campaign" class="nav-link" data-scroll-target="#execute-a-summer-saver-seasonal-conversion-campaign"><span class="header-section-number">4.3</span> 3. Execute a “Summer Saver” seasonal conversion campaign</a></li>
+  </ul></li>
   </ul>
 </nav>
 </div>
@@ -2212,7 +2218,7 @@ vertical-align: -.125em;
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Cyclist Bike-Share Analysis</h1>
+<h1 class="title">Cyclistic Bike-Share Analysis</h1>
 <p class="subtitle lead">Understanding Casual Riders vs. Annual Members</p>
 </div>
 
@@ -2263,19 +2269,82 @@ vertical-align: -.125em;
 </section>
 <section id="data-cleaning-process" class="level2" data-number="1.3">
 <h2 data-number="1.3" class="anchored" data-anchor-id="data-cleaning-process"><span class="header-section-number">1.3</span> Data Cleaning Process</h2>
-<p>The following cleaning steps were performed using Python (pandas):</p>
-<ol type="1">
-<li><strong>Dataset:</strong> Merged 12 monthly CSV files into a single dataframe</li>
-<li><strong>Missing values:</strong> Removed all rows with missing data</li>
-<li><strong>Features:</strong>
-<ul>
-<li><code>ride_length</code>: Duration in minutes (ended_at - started_at)</li>
-<li><code>day_of_week</code>: Day of week (1 = Sunday, 7 = Saturday)</li>
-<li><code>month</code>: Month of the year</li>
-<li><code>year</code>: Year of the ride</li>
-</ul></li>
-<li><strong>Anomaly removal:</strong> Filtered out rides shorter than 1 minute or longer than 24 hours (1,440 minutes)</li>
-</ol>
+<p>The raw data required several cleaning and transformation steps before analysis. These were performed in Python (<code>data_cleaning.py</code>) and are documented below.</p>
+<p><strong>1. Integration.</strong> The 12 monthly CSV files were read and concatenated into a single DataFrame, with <code>started_at</code> and <code>ended_at</code> parsed as datetime objects.</p>
+<p><strong>2. Missing values.</strong> Rows containing any missing values were removed, ensuring that every retained trip has complete start/end timestamps and station information.</p>
+<p><strong>3. Feature engineering.</strong> New columns were derived from the raw timestamps:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Column</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ride_length</code></td>
+<td>Trip duration in minutes (<code>ended_at − started_at</code>)</td>
+</tr>
+<tr class="even">
+<td><code>day_of_week</code></td>
+<td>Day of week, <strong>1 = Sunday, 7 = Saturday</strong> (matching the case-study convention)</td>
+</tr>
+<tr class="odd">
+<td><code>day_name</code></td>
+<td>Weekday name (e.g., “Monday”)</td>
+</tr>
+<tr class="even">
+<td><code>month</code> / <code>year</code></td>
+<td>Calendar month and year of the trip</td>
+</tr>
+</tbody>
+</table>
+<p><strong>4. Outlier investigation.</strong> Rather than applying an arbitrary cutoff, the distribution of <code>ride_length</code> was examined by user type to set a data-informed threshold:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Statistic</th>
+<th>Members</th>
+<th>Casual</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Median</td>
+<td>8.59 min</td>
+<td>11.71 min</td>
+</tr>
+<tr class="even">
+<td>95th percentile</td>
+<td>31.51 min</td>
+<td>59.22 min</td>
+</tr>
+<tr class="odd">
+<td>99th percentile</td>
+<td>51.25 min</td>
+<td>123.47 min</td>
+</tr>
+<tr class="even">
+<td>99.5th percentile</td>
+<td>65.72 min</td>
+<td>161.27 min</td>
+</tr>
+<tr class="odd">
+<td>Maximum</td>
+<td>~1,498 min</td>
+<td>~1,499 min</td>
+</tr>
+</tbody>
+</table>
+<p>The maximum values near 1,500 minutes (≈24 hours) indicated a cluster of non-genuine trips (likely unreturned bikes or system errors).</p>
+<p><strong>5. Anomaly removal.</strong> Trips shorter than 1 minute or longer than <strong>150 minutes</strong> were filtered out. This threshold retains the vast majority of legitimate recreational rides (casual riders’ 99th percentile is ~123 min) while removing the ~24-hour anomalies. After cleaning, approximately <strong>4.1 million</strong> valid trips remained.</p>
+<blockquote class="blockquote">
+<p><em>The full cleaning script is available in the repository at <code>data_cleaning.py</code>.</em></p>
+</blockquote>
 </section>
 </section>
 <section id="data-analysis" class="level1" data-number="2">
@@ -2475,6 +2544,28 @@ Figure 5: Top 10 Most Popular Start Stations by User Type
 <section id="summary" class="level2" data-number="3.5">
 <h2 data-number="3.5" class="anchored" data-anchor-id="summary"><span class="header-section-number">3.5</span> Summary</h2>
 <p>In short, casual riders are <strong>weekend, leisure, tourist-area, and seasonal</strong> users, while members are <strong>weekday, commute, business-area, and resilient</strong> users. The conversion opportunity lies in bridging these behaviors.</p>
+</section>
+</section>
+<section id="recommendations" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> Recommendations</h1>
+<p>Based on the data analysis, the following three strategic recommendations are proposed to convert casual riders into annual members. These recommendations are designed to address the specific behavioral patterns of casual riders while maximizing revenue and retention.</p>
+<section id="launch-a-weekend-leisure-pass-to-capture-high-engagement-casual-riders" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="launch-a-weekend-leisure-pass-to-capture-high-engagement-casual-riders"><span class="header-section-number">4.1</span> 1. Launch a “Weekend Leisure Pass” to capture high-engagement casual riders</h2>
+<p><strong>The Discovery:</strong> As shown in <a href="#fig-rides-by-day" class="quarto-xref">Figure 2</a> and <a href="#fig-avg-duration-by-day" class="quarto-xref">Figure 3</a>, casual riders exhibit a distinct weekend peak, with ride volumes surging on Saturdays and Sundays. Furthermore, their average ride duration on weekends exceeds 20 minutes, significantly higher than the 11-13 minute weekday commutes of annual members. This confirms that casual riders primarily use Cyclistic for leisure, not transportation.</p>
+<p><strong>The Action:</strong> Introduce a “Weekend Leisure Pass” — a discounted, entry-level subscription tier valid exclusively from Friday evening to Sunday night. This pass should be marketed as a low-risk way for casual riders to experience the benefits of a membership without committing to a full annual fee.</p>
+<p><strong>The Expected Impact:</strong> This strategy creates a “bridge” product. It captures the high-intent weekend users at a price point they are comfortable with, establishing a recurring revenue stream. Once users are accustomed to the convenience of a membership, they can be upsold to the full annual plan during the winter months.</p>
+</section>
+<section id="implement-geo-targeted-marketing-at-high-traffic-tourist-stations" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="implement-geo-targeted-marketing-at-high-traffic-tourist-stations"><span class="header-section-number">4.2</span> 2. Implement geo-targeted marketing at high-traffic tourist stations</h2>
+<p><strong>The Discovery:</strong> <a href="#fig-top-stations" class="quarto-xref">Figure 5</a> reveals a clear geographic split in user behavior. Casual riders heavily dominate stations located at major tourist and leisure destinations, such as Navy Pier, DuSable Lake Shore Dr, and Michigan Ave. In contrast, annual members are concentrated in the business district (The Loop).</p>
+<p><strong>The Action:</strong> Deploy targeted, on-the-ground marketing campaigns specifically at these tourist-heavy stations. This includes physical kiosks with QR codes offering an instant discount on an annual membership for users who just completed a ride at Navy Pier or the lakefront. Digital push notifications should also be triggered when a casual rider docks a bike at these specific locations.</p>
+<p><strong>The Expected Impact:</strong> By targeting users at the exact moment of peak satisfaction (after a enjoyable leisure ride), Cyclistic can significantly increase conversion rates. This approach is more cost-effective than broad, untargeted digital advertising.</p>
+</section>
+<section id="execute-a-summer-saver-seasonal-conversion-campaign" class="level2" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="execute-a-summer-saver-seasonal-conversion-campaign"><span class="header-section-number">4.3</span> 3. Execute a “Summer Saver” seasonal conversion campaign</h2>
+<p><strong>The Discovery:</strong> <a href="#fig-rides-by-month" class="quarto-xref">Figure 4</a> highlights a critical vulnerability: casual ridership is highly seasonal, dropping by approximately 92% from the summer peak to the winter low. Annual members are more resilient, with a smaller 78% decline. Casual riders are a weather-dependent segment that largely disappears in the cold months.</p>
+<p><strong>The Action:</strong> Launch an aggressive “Summer Saver” conversion campaign during the peak months of July and August. Offer casual riders a special promotion: “Lock in your summer rate for the whole year.” Provide a significant discount on the annual membership if purchased before September, perhaps including the first two months free.</p>
+<p><strong>The Expected Impact:</strong> This strategy capitalizes on the period when casual riders are most engaged and deriving the most value from the service. By converting them during the summer, Cyclistic secures their revenue through the low-demand winter months, smoothing out seasonal revenue fluctuations and increasing the lifetime value of the customer.</p>
 </section>
 </section>
 

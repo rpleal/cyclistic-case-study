@@ -1,5 +1,5 @@
 ---
-title: 'Cyclist Bike-Share Analysis'
+title: 'Cyclistic Bike-Share Analysis'
 subtitle: 'Understanding Casual Riders vs. Annual Members'
 author: Rodrigo Pedro Leal
 date: 2026-12-12
@@ -12,7 +12,6 @@ fontsize: 12pt
 format: 
     html:
       embed-resources: true
-      code-fold: true
 ---
 
 # Introduction
@@ -37,16 +36,47 @@ Data source: 12 months of Cyclistic trip data (November 2025 - October 2026)
 
 ## Data Cleaning Process
 
-The following cleaning steps were performed using Python (pandas):
+The raw data required several cleaning and transformation steps before analysis.
+These were performed in Python (`data_cleaning.py`) and are documented below.
 
-1. **Dataset:** Merged 12 monthly CSV files into a single dataframe
-2. **Missing values:** Removed all rows with missing data
-3. **Features:**
-   - `ride_length`: Duration in minutes (ended_at - started_at)
-   - `day_of_week`: Day of week (1 = Sunday, 7 = Saturday)
-   - `month`: Month of the year
-   - `year`: Year of the ride
-4. **Anomaly removal:** Filtered out rides shorter than 1 minute or longer than 24 hours (1,440 minutes)
+**1. Integration.** The 12 monthly CSV files were read and concatenated into a
+single DataFrame, with `started_at` and `ended_at` parsed as datetime objects.
+
+**2. Missing values.** Rows containing any missing values were removed, ensuring
+that every retained trip has complete start/end timestamps and station information.
+
+**3. Feature engineering.** New columns were derived from the raw timestamps:
+
+| Column | Definition |
+|---|---|
+| `ride_length` | Trip duration in minutes (`ended_at − started_at`) |
+| `day_of_week` | Day of week, **1 = Sunday, 7 = Saturday** (matching the case-study convention) |
+| `day_name` | Weekday name (e.g., "Monday") |
+| `month` / `year` | Calendar month and year of the trip |
+
+**4. Outlier investigation.** Rather than applying an arbitrary cutoff, the
+distribution of `ride_length` was examined by user type to set a data-informed
+threshold:
+
+| Statistic | Members | Casual |
+|---|---|---|
+| Median | 8.59 min | 11.71 min |
+| 95th percentile | 31.51 min | 59.22 min |
+| 99th percentile | 51.25 min | 123.47 min |
+| 99.5th percentile | 65.72 min | 161.27 min |
+| Maximum | ~1,498 min | ~1,499 min |
+
+The maximum values near 1,500 minutes (≈24 hours) indicated a cluster of
+non-genuine trips (likely unreturned bikes or system errors).
+
+**5. Anomaly removal.** Trips shorter than 1 minute or longer than **150 minutes**
+were filtered out. This threshold retains the vast majority of legitimate
+recreational rides (casual riders' 99th percentile is ~123 min) while removing
+the ~24-hour anomalies. After cleaning, approximately **4.1 million** valid trips
+remained.
+
+> *The full cleaning script is available in the repository at
+> `data_cleaning.py`.*
 
 # Data Analysis
 
@@ -60,7 +90,6 @@ The following cleaning steps were performed using Python (pandas):
 
 # Load required libraries
 library(tidyverse)
-library(dplyr)
 library(lubridate)
 library(scales)
 
@@ -133,7 +162,7 @@ print(user_summary)
 # Create histogram of ride duration
 ggplot(cyclistic, aes(x = ride_length, fill = member_casual)) +
   geom_histogram(bins = 50, position = "dodge", alpha = 0.7) +
-  scale_y_continuous(label = comma) +
+  scale_y_continuous(labels = comma) +
   xlim(0, 60) +  # Limit the X-axis to show only up to 60 minutes.
   labs(
     title = "Focus on rides up to 60 minutes",

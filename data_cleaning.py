@@ -6,7 +6,7 @@ import pandas as pd
 # 2. Set the folder paths using pathlib
 base_dir = pathlib.Path(__file__).parent.resolve()
 raw_data_dir = base_dir / 'Dados' / 'Brutos'
-proces_data_dir = base_dir / 'Dados' / 'Processados'
+processed_data_dir = base_dir / 'Dados' / 'Processados'
 
 # 3. Find CSV files in the Raw Data folder
 # Using glob to get all .csv files
@@ -33,7 +33,7 @@ cycle_raw2['ride_length'] = (cycle_raw2['ended_at'] - cycle_raw2['started_at']).
 
 # Day of the week (1 = Sunday, 7 = Saturday)
 cycle_raw2['day_of_week'] = (cycle_raw2['started_at'].dt.day_of_week + 1) % 7 + 1
-cycle_raw2['day_name'] = cycle_raw2['started_at'].dt.day_name() # Cria a coluna com o nome (Monday, Tuesday...)
+cycle_raw2['day_name'] = cycle_raw2['started_at'].dt.day_name() # Weekday name (e.g., "Monday")
 
 # Add Month and Year
 cycle_raw2['month'] = cycle_raw2['started_at'].dt.month
@@ -66,5 +66,5 @@ clean = cycle_raw2[
 ].copy()
 
 # 8. Save clean spreadsheet
-output = proces_data_dir / 'clean.csv'
+output = processed_data_dir / 'clean.csv'
 clean.to_csv(output, index=False)
